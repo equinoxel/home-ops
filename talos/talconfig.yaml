@@ -4,10 +4,10 @@ clusterName: kubernetes
 talosVersion: "${talosVersion}"
 kubernetesVersion: "${kubernetesVersion}"
 
-endpoint: https://192.168.2.155:6443
+endpoint: https://192.168.50.155:6443
 additionalApiServerCertSans: &sans
   - "127.0.0.1"
-  - "192.168.2.155"
+  - "192.168.50.155"
 additionalMachineCertSans: *sans
 
 clusterPodNets: ["10.42.0.0/16"]
@@ -22,7 +22,7 @@ nodes:
   # CONTROL PLANE NODES
   #
   - hostname: "ctrl-01-esxi"
-    ipAddress: "192.168.2.57"
+    ipAddress: "192.168.50.57"
     installDisk: "/dev/sda"
     machineSpec:
       secureboot: false
@@ -33,13 +33,13 @@ nodes:
           hardwareAddr: "34:97:87:58:cb:00"
         dhcp: false
         addresses:
-          - "192.168.2.57/24"
+          - "192.168.50.57/24"
         routes:
-          - gateway: "192.168.2.1"
+          - gateway: "192.168.50.1"
             network: 0.0.0.0/0
         mtu: 1500
         vip:
-          ip: "192.168.2.155"
+          ip: "192.168.50.155"
     patches:
       - "@./patches/worker/fast-disk.yaml"
 
@@ -47,7 +47,7 @@ nodes:
   # WORKERS
   #
   - hostname: "worker-01-esxi"
-    ipAddress: "192.168.2.70"
+    ipAddress: "192.168.50.70"
     installDisk: "/dev/sda"
     machineSpec:
       secureboot: false
@@ -58,9 +58,9 @@ nodes:
           hardwareAddr: "84:97:87:58:ab:00"
         dhcp: false
         addresses:
-          - "192.168.2.70/24"
+          - "192.168.50.70/24"
         routes:
-          - gateway: "192.168.2.1"
+          - gateway: "192.168.50.1"
             network: 0.0.0.0/0
         mtu: 1500
     patches:
@@ -68,7 +68,7 @@ nodes:
       - "@./patches/worker/fast-disk.yaml"
       - "@./patches/worker/storage.yaml"
   - hostname: "worker-02-esxi"
-    ipAddress: "192.168.2.72"
+    ipAddress: "192.168.50.72"
     installDisk: "/dev/sda"
     machineSpec:
       secureboot: false
@@ -79,9 +79,9 @@ nodes:
           hardwareAddr: "84:97:87:58:ab:01"
         dhcp: false
         addresses:
-          - "192.168.2.72/24"
+          - "192.168.50.72/24"
         routes:
-          - gateway: "192.168.2.1"
+          - gateway: "192.168.50.1"
             network: 0.0.0.0/0
         mtu: 1500
     patches:
@@ -89,7 +89,7 @@ nodes:
       - "@./patches/worker/fast-disk.yaml"
       - "@./patches/worker/storage.yaml"
   - hostname: "worker-03-esxi"
-    ipAddress: "192.168.2.58"
+    ipAddress: "192.168.50.71"
     installDisk: "/dev/sda"
     machineSpec:
       secureboot: false
@@ -100,14 +100,15 @@ nodes:
           hardwareAddr: "84:97:87:58:ab:02"
         dhcp: false
         addresses:
-          - "192.168.2.58/24"
+          - "192.168.50.71/24"
         routes:
-          - gateway: "192.168.2.1"
+          - gateway: "192.168.50.1"
             network: 0.0.0.0/0
         mtu: 1500
     patches:
       - "@./patches/intel/machine-install.yaml"
       - "@./patches/worker/fast-disk.yaml"
+      - "@./patches/worker/storage.yaml"
 
 
 

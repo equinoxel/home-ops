@@ -29,20 +29,20 @@ metadata:
   name: cluster-settings
 data:
   # Kubernetes API server VIP (shared control-plane VIP, Talos endpoint).
-  SVC_KUBE_APISERVER_IP: "192.168.2.155"
+  SVC_KUBE_APISERVER_IP: "192.168.50.155"
 
   # k8s-gateway — in-cluster DNS resolver for *.laurivan.com records.
-  SVC_K8S_GATEWAY_IP: "192.168.2.156"
+  SVC_K8S_GATEWAY_IP: "192.168.50.156"
 
   # Envoy Gateway load-balancer IPs.
-  SVC_ENVOY_INTERNAL_IP: "192.168.2.157"      # *.laurivan.com (internal)
-  SVC_ENVOY_EXTERNAL_IP: "192.168.2.158"      # *.laurivan.com (external / tunnel origin)
-  SVC_ENVOY_INTERNAL_ROOT_IP: "192.168.2.159" # laurivan.com apex (internal)
+  SVC_ENVOY_INTERNAL_IP: "192.168.50.157"      # *.laurivan.com (internal)
+  SVC_ENVOY_EXTERNAL_IP: "192.168.50.158"      # *.laurivan.com (external / tunnel origin)
+  SVC_ENVOY_INTERNAL_ROOT_IP: "192.168.50.159" # laurivan.com apex (internal)
 
   # Standalone service load balancers.
-  SVC_GO2RTC_IP: "192.168.2.157"              # go2rtc-streams.laurivan.com (shares .157 w/ envoy-internal, distinct ports)
-  SVC_VERNEMQ_IP: "192.168.2.154"             # mqtt.laurivan.com
-  SVC_UNIFI_STUN_IP: "192.168.2.161"           # unifi STUN
+  SVC_GO2RTC_IP: "192.168.50.157"              # go2rtc-streams.laurivan.com (shares .157 w/ envoy-internal, distinct ports)
+  SVC_VERNEMQ_IP: "192.168.50.154"             # mqtt.laurivan.com
+  SVC_UNIFI_STUN_IP: "192.168.50.161"           # unifi STUN
 
   # Storage backends (not cluster LBs — physical/appliance hosts).
-  SVC_TRUENAS_IP: "192.168.2.44"              # TrueNAS storage (NFS exports, e.g. volsync/kopia repository)
+  SVC_TRUENAS_IP: "192.168.2.44"              # TrueNAS storage (NFS exports, e.g. volsync/kopia repository) — external appliance, stays on original VLAN

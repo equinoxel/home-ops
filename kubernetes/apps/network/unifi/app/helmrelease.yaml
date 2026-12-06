@@ -71,7 +71,7 @@ spec:
                 exec /root/uos-entrypoint.sh
             env:
               TZ: Europe/Bucharest
-              UOS_SYSTEM_IP: "192.168.2.161"
+              UOS_SYSTEM_IP: "${SVC_UNIFI_STUN_IP}"
               HARDWARE_PLATFORM: "synology"
             securityContext:
               privileged: true

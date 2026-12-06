@@ -15,16 +15,16 @@ Nothing here is secret, so it lives in a plain `ConfigMap` (contrast with the
 
 | Variable | IP | Suggested hostname | Backing service |
 |----------|----|--------------------|-----------------|
-| `SVC_KUBE_APISERVER_IP`      | `192.168.2.155` | `kube.laurivan.com`          | Kubernetes API VIP (Talos) |
-| `SVC_K8S_GATEWAY_IP`         | `192.168.2.156` | `k8s-gateway.laurivan.com`   | k8s-gateway (internal DNS) |
-| `SVC_ENVOY_INTERNAL_IP`      | `192.168.2.157` | `internal.laurivan.com`, `*.laurivan.com` | Envoy internal gateway |
-| `SVC_ENVOY_EXTERNAL_IP`      | `192.168.2.158` | `external.laurivan.com`      | Envoy external gateway |
-| `SVC_ENVOY_INTERNAL_ROOT_IP` | `192.168.2.159` | `laurivan.com` (apex)        | Envoy internal root gateway |
-| `SVC_GO2RTC_IP`              | `192.168.2.157` | `go2rtc-streams.laurivan.com` | go2rtc (shares .157 w/ envoy-internal, distinct ports) |
-| `SVC_VERNEMQ_IP`             | `192.168.2.154` | `mqtt.laurivan.com`          | VerneMQ MQTT |
-| `SVC_UNIFI_STUN_IP`          | `192.168.2.161` | `unifi-stun.laurivan.com`    | UniFi STUN |
+| `SVC_KUBE_APISERVER_IP`      | `192.168.50.155` | `kube.laurivan.com`          | Kubernetes API VIP (Talos) |
+| `SVC_K8S_GATEWAY_IP`         | `192.168.50.156` | `k8s-gateway.laurivan.com`   | k8s-gateway (internal DNS) |
+| `SVC_ENVOY_INTERNAL_IP`      | `192.168.50.157` | `internal.laurivan.com`, `*.laurivan.com` | Envoy internal gateway |
+| `SVC_ENVOY_EXTERNAL_IP`      | `192.168.50.158` | `external.laurivan.com`      | Envoy external gateway |
+| `SVC_ENVOY_INTERNAL_ROOT_IP` | `192.168.50.159` | `laurivan.com` (apex)        | Envoy internal root gateway |
+| `SVC_GO2RTC_IP`              | `192.168.50.157` | `go2rtc-streams.laurivan.com` | go2rtc (shares .157 w/ envoy-internal, distinct ports) |
+| `SVC_VERNEMQ_IP`             | `192.168.50.154` | `mqtt.laurivan.com`          | VerneMQ MQTT |
+| `SVC_UNIFI_STUN_IP`          | `192.168.50.161` | `unifi-stun.laurivan.com`    | UniFi STUN |
 
-> `192.168.2.157` is intentionally shared by the Envoy internal gateway and
+> `192.168.50.157` is intentionally shared by the Envoy internal gateway and
 > go2rtc. Cilium LB-IPAM allows two services to share an IP when their ports do
 > not collide.
 
@@ -62,14 +62,14 @@ Mirror the table above into your DNS config. For Pi-hole `dnsmasq`
 `host-record` syntax:
 
 ```
-host-record=kube.laurivan.com,192.168.2.155
-host-record=k8s-gateway.laurivan.com,192.168.2.156
-host-record=internal.laurivan.com,192.168.2.157
-host-record=external.laurivan.com,192.168.2.158
-host-record=laurivan.com,192.168.2.159
-host-record=go2rtc-streams.laurivan.com,192.168.2.157
-host-record=mqtt.laurivan.com,192.168.2.154
-host-record=unifi-stun.laurivan.com,192.168.2.161
+host-record=kube.laurivan.com,192.168.50.155
+host-record=k8s-gateway.laurivan.com,192.168.50.156
+host-record=internal.laurivan.com,192.168.50.157
+host-record=external.laurivan.com,192.168.50.158
+host-record=laurivan.com,192.168.50.159
+host-record=go2rtc-streams.laurivan.com,192.168.50.157
+host-record=mqtt.laurivan.com,192.168.50.154
+host-record=unifi-stun.laurivan.com,192.168.50.161
 ```
 
 For AdGuard Home, the equivalent "DNS rewrites" are `hostname -> IP` pairs.

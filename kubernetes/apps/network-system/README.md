@@ -18,26 +18,25 @@ This directory contains the networking infrastructure for the Kubernetes cluster
 
 | Subnet | VLAN | Purpose | Gateway |
 |--------|------|---------|---------|
-| `192.168.2.0/24` | Native | Management / Control plane nodes + Cilium LB pool | `192.168.2.1` |
+| `192.168.50.0/24` | 50 (Cloud) | Cluster nodes (control plane + workers) + Cilium LB pool | `192.168.50.1` |
 | `10.0.20.0/24` | 20 | IoT devices | `10.0.20.1` |
 | `10.0.30.0/24` | 30 | NoT (Network of Things) | `10.0.30.1` |
-| `10.0.50.0/24` | 50 | Cloud / Worker nodes (blades) | `10.0.50.1` |
 | `10.42.0.0/16` | — | Pod CIDR (Cilium) | — |
 | `10.43.0.0/16` | — | Service CIDR | — |
 
 ## Cilium LoadBalancer IPs
 
-Allocated from the `192.168.2.0/24` pool via `CiliumLoadBalancerIPPool`, announced with L2 (ARP) from control plane nodes.
+Allocated from the `192.168.50.0/24` pool via `CiliumLoadBalancerIPPool`, announced with L2 (ARP) from control plane nodes.
 
 | IP | Service |
 |----|---------|
-| `192.168.2.161` | UniFi STUN / Discovery / Inform (`3478/udp`, `8080/tcp`, `10003/udp`) |
-| `192.168.2.155` | Talos API VIP (not Cilium-managed) |
-| `192.168.2.156` | k8s-gateway (DNS) |
-| `192.168.2.157` | Envoy Internal Gateway (`*.laurivan.com`) |
-| `192.168.2.158` | Envoy External Gateway (`*.laurivan.com`) |
-| `192.168.2.159` | Envoy Internal Root Gateway (`laurivan.com`) |
-| `192.168.2.160` | Pi-hole DNS (`53/udp`, `53/tcp`); admin at `pihole.laurivan.com` |
+| `192.168.50.161` | UniFi STUN / Discovery / Inform (`3478/udp`, `8080/tcp`, `10003/udp`) |
+| `192.168.50.155` | Talos API VIP (not Cilium-managed) |
+| `192.168.50.156` | k8s-gateway (DNS) |
+| `192.168.50.157` | Envoy Internal Gateway (`*.laurivan.com`) |
+| `192.168.50.158` | Envoy External Gateway (`*.laurivan.com`) |
+| `192.168.50.159` | Envoy Internal Root Gateway (`laurivan.com`) |
+| `192.168.50.160` | Pi-hole DNS (`53/udp`, `53/tcp`); admin at `pihole.laurivan.com` |
 
 ## Multus Networks (NetworkAttachmentDefinitions)
 
@@ -47,12 +46,12 @@ Multus provides secondary interfaces to pods via macvlan on VLAN-tagged bonds. E
 |----------|-----------------|------|--------|---------|
 | `iot` | `bond0.20` | 20 | `10.0.20.0/24` | `10.0.30.1` |
 | `not` | `bond0.30` | 30 | `10.0.30.0/24` | `10.0.30.1` |
-| `cloud` | `bond0.50` | 50 | `10.0.50.0/24` | `10.0.50.1` |
+| `cloud` | `bond0.50` | 50 | `192.168.50.0/24` | `192.168.50.1` |
 
 ## Ingress Flow
 
-- **Internal**: Client → DNS (`k8s-gateway` @ `192.168.2.156`) → Envoy Internal (`192.168.2.157`) → HTTPRoute → Pod
-- **External**: Client → Cloudflare → Tunnel → Envoy External (`192.168.2.158`) → HTTPRoute → Pod
+- **Internal**: Client → DNS (`k8s-gateway` @ `192.168.50.156`) → Envoy Internal (`192.168.50.157`) → HTTPRoute → Pod
+- **External**: Client → Cloudflare → Tunnel → Envoy External (`192.168.50.158`) → HTTPRoute → Pod
 
 ## Architecture Diagram
 
@@ -65,10 +64,9 @@ graph TB
     subgraph "Physical Network"
         Router[Router / Gateway]
         subgraph "VLAN Trunks"
-            NATIVE["Native VLAN<br/>192.168.2.0/24"]
             VLAN20["VLAN 20 (IoT)<br/>10.0.20.0/24"]
             VLAN30["VLAN 30 (NoT)<br/>10.0.30.0/24"]
-            VLAN50["VLAN 50 (Cloud)<br/>10.0.50.0/24"]
+            VLAN50["VLAN 50 (Cloud)<br/>192.168.50.0/24<br/>cluster nodes + LB pool"]
         end
     end
 
@@ -79,10 +77,10 @@ graph TB
         end
 
         subgraph "Cilium LB (L2 Announced)"
-            KGW["k8s-gateway<br/>192.168.2.156:53"]
-            EI["Envoy Internal<br/>192.168.2.157"]
-            EE["Envoy External<br/>192.168.2.158"]
-            EIR["Envoy Internal Root<br/>192.168.2.159"]
+            KGW["k8s-gateway<br/>192.168.50.156:53"]
+            EI["Envoy Internal<br/>192.168.50.157"]
+            EE["Envoy External<br/>192.168.50.158"]
+            EIR["Envoy Internal Root<br/>192.168.50.159"]
         end
 
         subgraph "Multus macvlan Networks"

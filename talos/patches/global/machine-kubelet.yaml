@@ -15,5 +15,9 @@ machine:
         memory.available: 100Mi
     nodeIP:
       validSubnets:
+        # 192.168.2.0/24 kept during the VLAN 50 migration so kubelet can still
+        # match a node IP while nodes move one at a time. Remove once all nodes
+        # are on 192.168.50.0/24.
         - 192.168.2.0/24
         - 192.168.6.0/24
+        - 192.168.50.0/24

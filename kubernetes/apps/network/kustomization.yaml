@@ -10,5 +10,5 @@ components:
   - ../../components/common
   - ../../components/repos/app-template
 
-resources:
-  - ./unifi
+resources: []
+  # - ./unifi

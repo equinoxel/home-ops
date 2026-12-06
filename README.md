@@ -79,3 +79,13 @@ A Kubernetes cluster deployed with [Talos Linux](https://github.com/siderolabs/t
 - [ ] enable ipv6?
 - [ ] games
     - [ ] minecraft
+
+
+|name| Vlan ID| Router | Subnet | IPB6 subnet | DHCP | IP Leases | Available |
+|---|----|----|----|----|----|----|----|
+| Default| 1| USG-Pro-4| 192.168.2.0/24| -| Server| -| /249| 249|
+| Legacy| 6| USG-Pro-4| 192.168.6.0/24| -| Server| -| /249| 249|
+| IoT| 3| USG-Pro-4| 192.168.3.0/24| -| Server| -| /249| 249|
+| NoT| 4| USG-Pro-4| 192.168.4.0/24| -| Server| -| /249| 249|
+| Cloud| 50| USG-Pro-4| 192.168.50.0/24| -| Server| -| /249| 249|
+| Legacy 2| 7| USG-Pro-4| 192.168.7.0/24| -| Server| -| /249| 249|
