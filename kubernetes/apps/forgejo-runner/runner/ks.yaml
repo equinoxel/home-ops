@@ -12,12 +12,12 @@ spec:
     - name: forgejo
       namespace: development
   interval: 1h
-  path: "./kubernetes/apps/development/forgejo/runner"
+  path: "./kubernetes/apps/forgejo-runner/runner/app"
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: development
+  targetNamespace: forgejo-runner
   timeout: 5m
   wait: false

@@ -141,6 +141,6 @@ The CI/CD runner is deployed as a StatefulSet (`replicas: 1`) using the official
 | Name | Path | Depends On |
 |------|------|------------|
 | `forgejo` | `./kubernetes/apps/development/forgejo/app` | — |
-| `forgejo-runner` | `./kubernetes/apps/development/forgejo/runner` | — |
+| `forgejo-runner` | `./kubernetes/apps/forgejo-runner/runner/app` | — |
 
-Both deploy to the `dev` namespace.
+`forgejo` deploys to `development`. `forgejo-runner` deploys to its own `forgejo-runner` namespace (PodSecurity `privileged`, required by the dind sidecar).
