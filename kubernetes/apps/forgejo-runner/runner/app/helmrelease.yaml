@@ -26,7 +26,7 @@ spec:
             log:
               level: info
             runner:
-              capacity: 2
+              capacity: 1
               file: /data/.runner
               labels:
                 - default:docker://node:20-bookworm
@@ -99,10 +99,10 @@ spec:
                 value: ""
             resources:
               requests:
-                cpu: 100m
-                memory: 256Mi
-              limits:
+                cpu: "2"
                 memory: 4Gi
+              limits:
+                memory: 6Gi
             securityContext:
               privileged: true
               runAsUser: 0
