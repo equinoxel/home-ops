@@ -52,7 +52,7 @@ spec:
         containers:
           app:
             image:
-              # TODO: replace with your built & pushed image from https://github.com/florianjs/trackarr (root Dockerfile)
+              # Built from https://github.com/florianjs/trackarr via .github/workflows/build-trackarr.yaml
               repository: ghcr.io/equinoxel/trackarr
               tag: v2.1.0
             env:
@@ -125,7 +125,7 @@ spec:
         containers:
           tracker:
             image:
-              # TODO: replace with your built & pushed image from https://github.com/florianjs/trackarr (tracker/Dockerfile)
+              # Built from https://github.com/florianjs/trackarr via .github/workflows/build-trackarr.yaml
               repository: ghcr.io/equinoxel/trackarr-tracker
               tag: v2.1.0
             env:

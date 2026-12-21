@@ -1,0 +1,95 @@
+---
+name: "Build Trackarr Images"
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/build-trackarr.yaml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Upstream florianjs/trackarr tag to build"
+        required: true
+        type: string
+        default: "v2.1.0"
+      tracker_http_url:
+        description: "Default TRACKER_HTTP_URL build arg for the web app"
+        required: true
+        type: string
+        default: "https://tracker.laurivan.com/announce"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.version || 'v2.1.0' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: trackarr
+            context: trackarr
+            file: trackarr/Dockerfile
+            image: trackarr
+            is_app: true
+          - name: trackarr-tracker
+            context: trackarr/tracker
+            file: trackarr/tracker/Dockerfile
+            image: trackarr-tracker
+            is_app: false
+
+    steps:
+      - name: Resolve build variables
+        id: vars
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TRACKER_URL: ${{ inputs.tracker_http_url }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          VERSION="${INPUT_VERSION:-v2.1.0}"
+          TRACKER_URL="${INPUT_TRACKER_URL:-https://tracker.laurivan.com/announce}"
+          OWNER="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tracker_url=${TRACKER_URL}" >> "$GITHUB_OUTPUT"
+          echo "owner=${OWNER}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout florianjs/trackarr
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: florianjs/trackarr
+          ref: ${{ steps.vars.outputs.version }}
+          path: trackarr
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/${{ steps.vars.outputs.owner }}/${{ matrix.image }}:${{ steps.vars.outputs.version }}
+          build-args: ${{ matrix.is_app && format('TRACKER_HTTP_URL={0}', steps.vars.outputs.tracker_url) || '' }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.vars.outputs.version }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

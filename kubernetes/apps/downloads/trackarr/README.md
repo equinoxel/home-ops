@@ -9,24 +9,11 @@ Self-hosted private BitTorrent tracker ([florianjs/trackarr](https://github.com/
 
 ### 1. Build and Push Container Images
 
-`florianjs/trackarr` does not publish pre-built container images. Build both images from source and push them to your registry, then update the placeholder image references in [helmrelease.yaml](./app/helmrelease.yaml):
+`florianjs/trackarr` does not publish pre-built container images. Both images (`ghcr.io/equinoxel/trackarr:v2.1.0` and `ghcr.io/equinoxel/trackarr-tracker:v2.1.0`) are built and pushed to GHCR by [.github/workflows/build-trackarr.yaml](../../../../.github/workflows/build-trackarr.yaml) (runs on workflow updates or manually via **Actions → Build Trackarr Images**).
 
-- `ghcr.io/equinoxel/trackarr:v2.1.0` — built from the root `Dockerfile` with `--build-arg TRACKER_HTTP_URL=https://tracker.laurivan.com/announce`
-- `ghcr.io/equinoxel/trackarr-tracker:v2.1.0` — built from `tracker/Dockerfile`
+> **Note:** On first push, GitHub creates new GHCR packages as **private**. Set both packages to **Public** under GitHub **Packages** settings (or add an `imagePullSecret`) so the cluster nodes can pull them.
 
-```bash
-git clone --branch v2.1.0 --depth 1 https://github.com/florianjs/trackarr.git
-cd trackarr
-
-docker build \
-  --build-arg TRACKER_HTTP_URL=https://tracker.laurivan.com/announce \
-  -t ghcr.io/equinoxel/trackarr:v2.1.0 .
-docker push ghcr.io/equinoxel/trackarr:v2.1.0
-
-docker build \
-  -t ghcr.io/equinoxel/trackarr-tracker:v2.1.0 ./tracker
-docker push ghcr.io/equinoxel/trackarr-tracker:v2.1.0
-```
+To upgrade later, trigger the workflow with the new upstream tag and update `tag:` in [helmrelease.yaml](./app/helmrelease.yaml).
 
 ### 2. Create the Bitwarden Secret
 
