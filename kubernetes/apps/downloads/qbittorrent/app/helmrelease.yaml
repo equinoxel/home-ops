@@ -156,6 +156,9 @@ spec:
             app:
               - path: /data/nas-media/Downloads/qbittorrent
                 subPath: Downloads/qbittorrent
+              - path: /media
+                subPath: video
+                readOnly: true
       tmp:
         type: emptyDir
         advancedMounts:
