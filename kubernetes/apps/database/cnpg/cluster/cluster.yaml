@@ -135,3 +135,9 @@ spec:
         login: true
         superuser: false
         disablePassword: true
+
+      - name: trackarr
+        ensure: present
+        login: true
+        superuser: false
+        disablePassword: false
