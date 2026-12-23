@@ -12,7 +12,7 @@ on:
         description: "Upstream florianjs/trackarr tag to build"
         required: true
         type: string
-        default: "v2.1.0"
+        default: "v2.3.0"
       tracker_http_url:
         description: "Default TRACKER_HTTP_URL build arg for the web app"
         required: true
@@ -20,7 +20,7 @@ on:
         default: "https://xh82h6tpfmy8.laurivan.com/announce"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.version || 'v2.1.0' }}
+  group: ${{ github.workflow }}-${{ inputs.version || 'v2.3.0' }}
   cancel-in-progress: true
 
 permissions:
@@ -54,7 +54,7 @@ jobs:
           INPUT_TRACKER_URL: ${{ inputs.tracker_http_url }}
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
-          VERSION="${INPUT_VERSION:-v2.1.0}"
+          VERSION="${INPUT_VERSION:-v2.3.0}"
           TRACKER_URL="${INPUT_TRACKER_URL:-https://xh82h6tpfmy8.laurivan.com/announce}"
           OWNER="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
