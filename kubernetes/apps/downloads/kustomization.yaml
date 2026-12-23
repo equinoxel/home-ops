@@ -15,6 +15,7 @@ resources:
   - ./qui
   - ./prowlarr
   - ./trackarr
+  - ./trakkar-add
   #- ./autobrr
   #- ./flaresolverr
   #- ./sonarr

@@ -1,0 +1,130 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app trakkar-add
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    defaultPodOptions:
+      imagePullSecrets:
+        - name: trakkar-add-registry
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        supplementalGroups:
+          - 1005
+    controllers:
+      *app :
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: giti.laurivan.com/home/trakkar-add
+              tag: latest
+              pullPolicy: Always
+            env:
+              PORT: &port 3000
+              HOST: "0.0.0.0"
+              APP_URL: https://trakkar-add.laurivan.com
+              TRUST_PROXY: "true"
+              TRACKARR_URL: http://trackarr.downloads.svc.cluster.local:3000
+              TRACKARR_PUBLIC_URL: https://trackarr.laurivan.com
+              NFS_SHARES: Video=/shares/video,Music=/shares/music
+              OIDC_ENABLED: "true"
+              OIDC_ISSUER: https://auth.laurivan.com/application/o/trakkar-add/
+              OIDC_SCOPES: openid profile email groups
+            envFrom:
+              - secretRef:
+                  name: *app
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  initialDelaySeconds: 5
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+                  failureThreshold: 20
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probe
+            resources:
+              requests:
+                cpu: 25m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Media
+          gethomepage.dev/name: Trackarr Uploader
+          gethomepage.dev/icon: qbittorrent.svg
+        hostnames:
+          - trakkar-add.laurivan.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+    persistence:
+      media:
+        type: nfs
+        server: 192.168.2.44
+        path: /mnt/Main/shares/video
+        globalMounts:
+          - path: /shares/video
+            readOnly: true
+      music:
+        type: nfs
+        server: 192.168.2.44
+        path: /mnt/Main/shares/audio/music
+        globalMounts:
+          - path: /shares/music
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
