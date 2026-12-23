@@ -10,4 +10,4 @@ components:
 resources:
   - ./littlelink
   - ./shlink
-  #- ./ghost-laur
+  - ./ghost-laur
