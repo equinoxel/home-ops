@@ -17,7 +17,7 @@ on:
         description: "Default TRACKER_HTTP_URL build arg for the web app"
         required: true
         type: string
-        default: "https://tracker.laurivan.com/announce"
+        default: "https://xh82h6tpfmy8.laurivan.com/announce"
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.version || 'v2.1.0' }}
@@ -55,7 +55,7 @@ jobs:
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           VERSION="${INPUT_VERSION:-v2.1.0}"
-          TRACKER_URL="${INPUT_TRACKER_URL:-https://tracker.laurivan.com/announce}"
+          TRACKER_URL="${INPUT_TRACKER_URL:-https://xh82h6tpfmy8.laurivan.com/announce}"
           OWNER="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tracker_url=${TRACKER_URL}" >> "$GITHUB_OUTPUT"

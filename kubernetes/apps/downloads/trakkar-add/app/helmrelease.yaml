@@ -45,7 +45,7 @@ spec:
               APP_URL: https://trakkar-add.laurivan.com
               TRUST_PROXY: "true"
               TRACKARR_URL: http://trackarr.downloads.svc.cluster.local:3000
-              TRACKARR_PUBLIC_URL: https://trackarr.laurivan.com
+              TRACKARR_PUBLIC_URL: https://bz7r2m8cpydq.laurivan.com
               NFS_SHARES: Video=/shares/video,Music=/shares/music
               OIDC_ENABLED: "true"
               OIDC_ISSUER: https://auth.laurivan.com/application/o/trakkar-add/

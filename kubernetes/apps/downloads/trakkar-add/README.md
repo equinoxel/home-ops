@@ -12,7 +12,7 @@ Web UI for browsing mounted NFS shares and publishing files/folders to [Trackarr
    - Redirect URI: `https://trakkar-add.laurivan.com/api/auth/callback`.
    - Scopes: `openid`, `profile`, `email`, `groups`.
 2. **Bitwarden item `trakkar-add`**
-   - `TRACKARR_API_KEY`: `tk_...` from `https://trackarr.laurivan.com/integrations`
+   - `TRACKARR_API_KEY`: `tk_...` from `https://bz7r2m8cpydq.laurivan.com/integrations`
    - `OIDC_CLIENT_ID`: from Authentik
    - `OIDC_CLIENT_SECRET`: from Authentik
    - `SESSION_SECRET`: `openssl rand -hex 32`

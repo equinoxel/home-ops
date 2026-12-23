@@ -2,8 +2,8 @@
 
 Self-hosted private BitTorrent tracker ([florianjs/trackarr](https://github.com/florianjs/trackarr)) exposed on the internal network only (`envoy-internal`).
 
-- **Web UI**: `https://trackarr.laurivan.com`
-- **Announce/Scrape**: `https://tracker.laurivan.com/announce` (and `/scrape`)
+- **Web UI**: `https://bz7r2m8cpydq.laurivan.com`
+- **Announce/Scrape**: `https://xh82h6tpfmy8.laurivan.com/announce` (and `/scrape`)
 
 ## Before Deploying
 

@@ -66,9 +66,9 @@ spec:
               DB_SSL: "false"
               REDIS_HOST: trackarr-redis
               REDIS_PORT: "6379"
-              TRACKER_HTTP_URL: https://tracker.laurivan.com/announce
-              NUXT_PUBLIC_TRACKER_HTTP_URL: https://tracker.laurivan.com/announce
-              NUXT_PUBLIC_SITE_URL: https://trackarr.laurivan.com
+              TRACKER_HTTP_URL: https://xh82h6tpfmy8.laurivan.com/announce
+              NUXT_PUBLIC_TRACKER_HTTP_URL: https://xh82h6tpfmy8.laurivan.com/announce
+              NUXT_PUBLIC_SITE_URL: https://bz7r2m8cpydq.laurivan.com
               TRACKER_INTERNAL_URL: http://trackarr-tracker:8090
               STORE_LAST_LOGIN_IP: "true"
               UPDATE_CHECK: "true"
@@ -298,7 +298,7 @@ spec:
           gethomepage.dev/name: Trackarr
           gethomepage.dev/icon: qbittorrent.svg
         hostnames:
-          - trackarr.laurivan.com
+          - bz7r2m8cpydq.laurivan.com
         parentRefs:
           - name: envoy-internal
             namespace: network-system
@@ -308,7 +308,7 @@ spec:
                 port: http
       tracker:
         hostnames:
-          - tracker.laurivan.com
+          - xh82h6tpfmy8.laurivan.com
         parentRefs:
           - name: envoy-internal
             namespace: network-system
