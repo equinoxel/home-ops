@@ -37,8 +37,8 @@ spec:
           app:
             image:
               repository: giti.laurivan.com/home/trakkar-add
-              tag: latest
-              pullPolicy: Always
+              tag: sha-de8d3fc
+              pullPolicy: IfNotPresent
             env:
               PORT: &port 3000
               HOST: "0.0.0.0"
