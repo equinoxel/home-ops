@@ -54,7 +54,7 @@ spec:
             image:
               # Built from https://github.com/florianjs/trackarr via .github/workflows/build-trackarr.yaml
               repository: ghcr.io/equinoxel/trackarr
-              tag: v2.1.0
+              tag: v2.3.0
             env:
               NODE_ENV: production
               NUXT_HOST: "0.0.0.0"
@@ -127,7 +127,7 @@ spec:
             image:
               # Built from https://github.com/florianjs/trackarr via .github/workflows/build-trackarr.yaml
               repository: ghcr.io/equinoxel/trackarr-tracker
-              tag: v2.1.0
+              tag: v2.3.0
             env:
               DB_SSL: "false"
               TRACKER_HTTP_PORT: &trackerHttpPort 8080

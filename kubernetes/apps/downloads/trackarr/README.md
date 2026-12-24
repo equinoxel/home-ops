@@ -9,7 +9,7 @@ Self-hosted private BitTorrent tracker ([florianjs/trackarr](https://github.com/
 
 ### 1. Build and Push Container Images
 
-`florianjs/trackarr` does not publish pre-built container images. Both images (`ghcr.io/equinoxel/trackarr:v2.1.0` and `ghcr.io/equinoxel/trackarr-tracker:v2.1.0`) are built and pushed to GHCR by [.github/workflows/build-trackarr.yaml](../../../../.github/workflows/build-trackarr.yaml) (runs on workflow updates or manually via **Actions → Build Trackarr Images**).
+`florianjs/trackarr` does not publish pre-built container images. Both images (`ghcr.io/equinoxel/trackarr:v2.3.0` and `ghcr.io/equinoxel/trackarr-tracker:v2.3.0`) are built and pushed to GHCR by [.github/workflows/build-trackarr.yaml](../../../../.github/workflows/build-trackarr.yaml) (runs on workflow updates or manually via **Actions → Build Trackarr Images**).
 
 > **Note:** On first push, GitHub creates new GHCR packages as **private**. Set both packages to **Public** under GitHub **Packages** settings (or add an `imagePullSecret`) so the cluster nodes can pull them.
 
