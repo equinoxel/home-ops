@@ -38,6 +38,7 @@ spec:
             env:
               TZ: Europe/Bucharest
               UPTIME_KUMA_PORT: &port 3001
+              UPTIME_KUMA_DB_TYPE: sqlite
             probes:
               startup:
                 enabled: true
