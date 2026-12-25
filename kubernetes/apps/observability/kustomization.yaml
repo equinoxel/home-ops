@@ -6,6 +6,7 @@ namespace: observability
 
 components:
   - ../../components/common
+  - ../../components/repos/app-template
 resources:
   - ./blackbox-exporter
   - ./grafana
@@ -19,6 +20,7 @@ resources:
   - ./node-exporter
   - ./silence-operator
   - ./smartctl-exporter
+  - ./uptime-kuma
 
   # - ./unpoller - enable vack when we have the unifi controller set up.
   # Disable headlamp because it's installed as a desktop app
