@@ -29,7 +29,7 @@ spec:
       # the shared S3_POSTGRES_STORAGE value.
       endpoint: ${S3_MARIADB_ENDPOINT}
       tls:
-        enabled: true
+        enabled: false
       accessKeyIdSecretKeyRef:
         name: &secret mariadb-backup-secret
         key: AWS_ACCESS_KEY_ID
