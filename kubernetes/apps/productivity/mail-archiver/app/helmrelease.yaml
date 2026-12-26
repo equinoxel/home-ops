@@ -129,10 +129,14 @@ spec:
                 subPath: dataprotection-keys
               - path: /app/imports
                 subPath: imports
+              - path: /app/uploads
+                subPath: uploads
               - path: /app/exports
                 subPath: exports
               - path: /app/logs
                 subPath: logs
+              - path: /app/RawMessages
+                subPath: raw-messages
       tmp:
         type: emptyDir
         globalMounts:
