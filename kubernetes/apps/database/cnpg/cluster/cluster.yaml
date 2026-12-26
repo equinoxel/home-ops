@@ -112,6 +112,12 @@ spec:
         superuser: false
         disablePassword: true
 
+      - name: mail-archiver
+        ensure: present
+        login: true
+        superuser: false
+        disablePassword: false
+
       - name: paperless
         ensure: present
         login: true

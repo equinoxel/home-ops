@@ -1,0 +1,139 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app mail-archiver
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    controllers:
+      *app :
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+        initContainers:
+          db-init:
+            image:
+              repository: docker.io/library/postgres
+              tag: 18-alpine
+            env:
+              PGHOST: postgres-cluster-rw.database.svc.cluster.local
+              PGPORT: "5432"
+              PGDATABASE: postgres
+            envFrom:
+              - secretRef:
+                  name: mail-archiver-pginit
+              - secretRef:
+                  name: *app
+            command: ["/bin/sh"]
+            args:
+              - -c
+              - "psql -c \"ALTER ROLE \\\"mail-archiver\\\" WITH PASSWORD '$${DB_PASSWORD}';\""
+            securityContext:
+              allowPrivilegeEscalation: false
+        containers:
+          app:
+            image:
+              repository: docker.io/s1t5/mailarchiver
+              tag: "2612.1"
+            env:
+              ASPNETCORE_URLS: http://+:5000
+              ASPNETCORE_ENVIRONMENT: Production
+              TZ: Europe/Bucharest
+              TimeZone__DisplayTimeZoneId: Europe/Bucharest
+              Authentication__CookieSameSite: Lax
+              Api__Enabled: "true"
+              Mcp__Enabled: "true"
+              DatabaseMaintenance__Enabled: "true"
+              LocalImport__AllowedPaths__0: /app/imports
+            envFrom:
+              - secretRef:
+                  name: *app
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &port 5000
+                  initialDelaySeconds: 10
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probes
+            resources:
+              requests:
+                cpu: 25m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: false
+              capabilities:
+                drop:
+                  - ALL
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Mail Archiver
+          gethomepage.dev/group: Productivity
+          gethomepage.dev/icon: mdi-email-search
+        hostnames:
+          - "mail-archiver.laurivan.com"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+    persistence:
+      data:
+        existingClaim: *app
+        advancedMounts:
+          *app :
+            app:
+              - path: /app/DataProtection-Keys
+                subPath: dataprotection-keys
+              - path: /app/imports
+                subPath: imports
+              - path: /app/exports
+                subPath: exports
+              - path: /app/logs
+                subPath: logs
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
