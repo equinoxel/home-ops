@@ -4,15 +4,16 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app mealie
-  namespace: &namespace media
+  namespace: &namespace home-automation
 spec:
+  targetNamespace: *namespace
   interval: 1h
   components:
     - ../../../../components/volsync
   dependsOn:
-    - name: volsync
-      namespace: storage-system
-  path: ./kubernetes/apps/media/mealie/app
+    - name: storage-ready
+      namespace: flux-system
+  path: ./kubernetes/apps/home-automation/mealie/app
   postBuild:
     substitute:
       APP: *app
@@ -22,6 +23,5 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: *namespace
   timeout: 5m
   wait: true

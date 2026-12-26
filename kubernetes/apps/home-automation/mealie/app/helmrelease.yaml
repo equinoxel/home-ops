@@ -16,6 +16,7 @@ spec:
           reloader.stakater.com/auto: "true"
         pod:
           securityContext:
+            runAsNonRoot: true
             runAsUser: 1000
             runAsGroup: 1000
             fsGroup: 1000
@@ -24,9 +25,11 @@ spec:
           app:
             image:
               repository: ghcr.io/mealie-recipes/mealie
-              tag: v2.7.1
+              tag: v3.33.0
             env:
               TZ: Europe/Bucharest
+              PUID: "1000"
+              PGID: "1000"
               BASE_URL: https://mealie.laurivan.com
               ALLOW_SIGNUP: "false"
               DB_ENGINE: sqlite
@@ -35,7 +38,8 @@ spec:
                 enabled: true
                 custom: true
                 spec:
-                  tcpSocket:
+                  httpGet:
+                    path: /api/app/about
                     port: &port 9000
                   initialDelaySeconds: 15
                   periodSeconds: 5
@@ -54,7 +58,7 @@ spec:
               readiness: *probes
             resources:
               requests:
-                cpu: 10m
+                cpu: 15m
                 memory: 256Mi
               limits:
                 memory: 1Gi
@@ -71,6 +75,11 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Mealie
+          gethomepage.dev/group: Home Automation
+          gethomepage.dev/icon: mealie.svg
         hostnames:
           - "mealie.laurivan.com"
         parentRefs:

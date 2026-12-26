@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: home-automation
 resources:
   - ./home-assistant
+  - ./mealie
   - ./n8n
   - ./nodered
   # - ./piper/ks.yaml
