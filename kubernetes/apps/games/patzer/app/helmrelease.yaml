@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app patzer
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    controllers:
+      *app :
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+        containers:
+          app:
+            image:
+              repository: ghcr.io/sikamikanikobg/patzer
+              tag: 7.43.0
+            env:
+              TZ: Europe/Bucharest
+              NODE_ENV: production
+              PORT: &port 8800
+              HOST: 0.0.0.0
+              DB_PATH: /app/data/chess.db
+              STOCKFISH_PATH: /usr/games/stockfish
+              PUBLIC_BASE_URL: https://chess.laurivan.com
+              COOKIE_SECURE: "true"
+              OIDC_ISSUER: https://auth.laurivan.com/application/o/patzer/
+              OIDC_BUTTON_TEXT: Sign in with Authentik
+              OIDC_ONLY: "true"
+              OIDC_AUTO_PROVISION: "true"
+            envFrom:
+              - secretRef:
+                  name: *app
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  initialDelaySeconds: 10
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+                  failureThreshold: 30
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probes
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: false
+              capabilities:
+                drop:
+                  - ALL
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+            appProtocol: kubernetes.io/ws
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Patzer Chess
+          gethomepage.dev/group: Games
+          gethomepage.dev/icon: mdi-chess-knight
+        hostnames:
+          - "chess.laurivan.com"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+    persistence:
+      data:
+        existingClaim: *app
+        globalMounts:
+          - path: /app/data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
