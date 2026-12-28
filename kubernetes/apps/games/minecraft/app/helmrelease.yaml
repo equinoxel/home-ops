@@ -39,6 +39,7 @@ spec:
               MOTD: Home-Ops Minecraft Server
               ENABLE_AUTOPAUSE: "false"
               ENABLE_RCON: "false"
+              CREATE_CONSOLE_IN_PIPE: "true"
               ENABLE_WHITELIST: "TRUE"
               ENFORCE_WHITELIST: "TRUE"
               MODRINTH_PROJECTS: |
