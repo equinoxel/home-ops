@@ -1,0 +1,36 @@
+web:
+  port: 4242
+  bind-address: "0.0.0.0"
+  log-buffer-size: 1000
+
+security:
+  session-timeout-minutes: 60
+  session-max-lifetime-minutes: 720
+  max-login-attempts: 5
+  lockout-duration-minutes: 15
+  command-rate-limit-per-minute: 30
+  ip-whitelist: []
+  secure-cookies: true
+
+logging:
+  log-commands: true
+  log-auth: true
+  audit-log: true
+
+system-stats:
+  enabled: true
+  update-interval-seconds: 1
+  show-disk: true
+
+commands:
+  blocked: []
+  aliases:
+    tps: "tps"
+    list: "list"
+    save: "save-all"
+    day: "time set day"
+    night: "time set night"
+    clear-weather: "weather clear"
+    wl-list: "whitelist list"
+    wl-on: "whitelist on"
+    wl-off: "whitelist off"

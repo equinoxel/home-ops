@@ -38,6 +38,13 @@ spec:
               MOTD: Home-Ops Minecraft Server
               ENABLE_AUTOPAUSE: "false"
               ENABLE_RCON: "false"
+              ENABLE_WHITELIST: "TRUE"
+              ENFORCE_WHITELIST: "TRUE"
+              MODRINTH_PROJECTS: |
+                bluemap
+                better-webconsole
+              IGNORE_FAILED_UPGRADES: "true"
+              REPLACE_ENV_DURING_SYNC: "false"
             probes:
               startup:
                 enabled: true
@@ -66,7 +73,7 @@ spec:
                 cpu: 500m
                 memory: 2560Mi
               limits:
-                memory: 3Gi
+                memory: 4Gi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -83,8 +90,62 @@ spec:
           minecraft:
             port: 25565
             protocol: TCP
+      web:
+        controller: *app
+        ports:
+          admin:
+            port: 4242
+            protocol: HTTP
+          bluemap:
+            port: 8100
+            protocol: HTTP
+    route:
+      admin:
+        hostnames:
+          - mc-admin.laurivan.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - backendRefs:
+              - identifier: web
+                port: 4242
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Games
+          gethomepage.dev/name: Minecraft
+          gethomepage.dev/icon: minecraft.svg
+          gethomepage.dev/widget.type: minecraft
+          gethomepage.dev/widget.url: tcp://minecraft-app.games.svc.cluster.local:25565
+      bluemap:
+        hostnames:
+          - mc-map.laurivan.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+        rules:
+          - backendRefs:
+              - identifier: web
+                port: 8100
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Games
+          gethomepage.dev/name: Minecraft Map
+          gethomepage.dev/icon: bluemap.png
     persistence:
       data:
         existingClaim: *app
         globalMounts:
           - path: /data
+      plugin-configs:
+        type: configMap
+        name: minecraft-plugin-configs
+        advancedMounts:
+          minecraft:
+            app:
+              - path: /plugins/BlueMap/core.conf
+                subPath: bluemap-core.conf
+                readOnly: true
+              - path: /plugins/Better-WebConsole/config.yml
+                subPath: bwc-config.yml
+                readOnly: true
