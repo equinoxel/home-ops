@@ -1,0 +1,95 @@
+/* Glance-inspired flat dark theme for Homepage */
+:root {
+  --glance-bg: #0f1014;
+  --glance-card: #15171d;
+  --glance-card-hover: #1a1d25;
+  --glance-border: #242731;
+  --glance-border-hover: #383d4d;
+  --glance-stat-bg: #101217;
+  --glance-text: #e5e7eb;
+  --glance-muted: #8b92a5;
+}
+
+html,
+body,
+#__next,
+#page_wrapper {
+  background-color: var(--glance-bg) !important;
+  color: var(--glance-text) !important;
+}
+
+/* Remove backdrop blur/gradients for crisp flat Glance aesthetic */
+#page_wrapper,
+.backdrop-blur,
+.backdrop-blur-md,
+.backdrop-blur-sm {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Top info bar & header widgets */
+#information_widgets {
+  border-bottom: 1px solid var(--glance-border);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* Group headers: compact uppercase muted Glance section labels */
+.services-group > div:first-child,
+#bookmarks > div > h2,
+.services-group h2 {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--glance-muted) !important;
+}
+
+/* Flat service & bookmark cards with hairline borders */
+.service-card,
+.bookmark,
+.information-widget-resource,
+.information-widget-openmeteo,
+.information-widget-search > form,
+.information-widget-datetime {
+  background-color: var(--glance-card) !important;
+  border: 1px solid var(--glance-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.service-card:hover,
+.bookmark:hover {
+  background-color: var(--glance-card-hover) !important;
+  border-color: var(--glance-border-hover) !important;
+}
+
+/* Compact stat blocks inside service widgets */
+.service-block {
+  background-color: var(--glance-stat-bg) !important;
+  border: 1px solid #1e212b !important;
+  border-radius: 4px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.service-title {
+  padding-top: 0.6rem !important;
+  padding-bottom: 0.6rem !important;
+}
+
+.service-name {
+  font-weight: 500 !important;
+  font-size: 0.9rem !important;
+}
+
+.service-description {
+  color: var(--glance-muted) !important;
+  font-size: 0.75rem !important;
+}
+
+/* Status indicator subtle polish */
+.service-status {
+  font-size: 0.7rem !important;
+  font-variant-numeric: tabular-nums;
+}

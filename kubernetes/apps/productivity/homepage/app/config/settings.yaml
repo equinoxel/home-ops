@@ -2,24 +2,35 @@
 title: Dashboard
 favicon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homepage.png
 theme: dark
-color: slate
+color: zinc
 headerStyle: clean
+statusStyle: dot
+useEqualHeights: true
+hideVersion: true
 layout:
+  Home Automation:
+    style: row
+    columns: 3
+    icon: mdi-home-automation
+  Productivity:
+    style: row
+    columns: 3
+    icon: mdi-briefcase-outline
   Media:
     style: row
     columns: 4
-    icon: mdi-play-circle
-  Calendar:
-    style: column
-    icon: mdi-calendar
-  Home:
-    style: column
-    icon: mdi-home-analytics
+    icon: mdi-play-circle-outline
+  Games:
+    style: row
+    columns: 3
+    icon: mdi-controller-classic-outline
   Dev Tools:
-    style: column
-    icon: mdi-desktop-tower
+    style: row
+    columns: 3
+    icon: mdi-code-braces
   Observability:
-    style: column
+    style: row
+    columns: 4
     icon: mdi-chart-line
   Infrastructure:
     style: row

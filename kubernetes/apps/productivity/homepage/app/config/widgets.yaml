@@ -9,25 +9,24 @@
 - kubernetes:
     cluster:
       cpu: true
-      #label: cluster
       memory: true
       show: true
       showLabel: true
     nodes:
       cpu: true
       memory: true
-      show: false
+      show: true
       showLabel: true
-# - openmeteo:
-#     label: Home
-#     latitude: '{{HOMEPAGE_VAR_LATITUDE}}'
-#     longitude: '{{HOMEPAGE_VAR_LONGITUDE}}'
-#     timezone: America/Chicago
-#     units: imperial
-#     cache: 5
+- openmeteo:
+    label: Home
+    latitude: '{{HOMEPAGE_VAR_LATITUDE}}'
+    longitude: '{{HOMEPAGE_VAR_LONGITUDE}}'
+    timezone: Europe/Brussels
+    units: metric
+    cache: 5
 - datetime:
-    text_size: x1
+    text_size: xl
     format:
-      dateStyle: long
+      dateStyle: medium
       timeStyle: short
-      hour12: true
+      hour12: false
