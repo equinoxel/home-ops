@@ -172,6 +172,9 @@ spec:
           gethomepage.dev/group: Media
           gethomepage.dev/name: qBittorrent
           gethomepage.dev/icon: qbittorrent.svg
+          gethomepage.dev/widget.type: qbittorrent
+          gethomepage.dev/widget.url: http://qbittorrent.downloads.svc.cluster.local:8080
+          gethomepage.dev/widget.enableLeechProgress: "true"
         hostnames:
           - qb.laurivan.com
         parentRefs:
