@@ -11,3 +11,17 @@ resources:
   - ./forgejo
   - ./sonarqube
   #- ./atuin
+
+patches:
+  # SonarQube initContainer sets vm.max_map_count via privileged sysctl
+  - target:
+      kind: Namespace
+    patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: _
+        labels:
+          pod-security.kubernetes.io/enforce: privileged
+          pod-security.kubernetes.io/audit: privileged
+          pod-security.kubernetes.io/warn: privileged
