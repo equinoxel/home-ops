@@ -123,14 +123,14 @@ spec:
                     const qc = chk.pragma("quick_check", { simple: true });
                     const fk = chk.pragma("foreign_key_check");
                     if (ic !== "ok" || qc !== "ok" || fk.length !== 0) {
-                      throw new Error(`Backup verification failed: ic=${ic} qc=${qc} fk=${fk.length}`);
+                      throw new Error("Backup verification failed: ic=" + ic + " qc=" + qc + " fk=" + fk.length);
                     }
                   } finally {
                     chk.close();
                   }
                   fs.renameSync(tmpPath, latestPath);
                   const stamp = new Date().toISOString().slice(0, 13).replace(/[-T:]/g, "");
-                  const snapPath = path.join(backupDir, `chess-${stamp}.db`);
+                  const snapPath = path.join(backupDir, "chess-" + stamp + ".db");
                   if (!fs.existsSync(snapPath)) fs.copyFileSync(latestPath, snapPath);
                   const snaps = fs.readdirSync(backupDir).filter(f => /^chess-\d{10}\.db$/.test(f)).sort();
                   while (snaps.length > keep) fs.unlinkSync(path.join(backupDir, snaps.shift()));
