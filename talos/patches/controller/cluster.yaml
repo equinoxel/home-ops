@@ -45,6 +45,9 @@ cluster:
   controllerManager:
     extraArgs:
       bind-address: 0.0.0.0
+      leader-elect-lease-duration: "60s"
+      leader-elect-renew-deadline: "40s"
+      leader-elect-retry-period: "5s"
   coreDNS:
     disabled: true
   etcd:
@@ -62,3 +65,6 @@ cluster:
   scheduler:
     extraArgs:
       bind-address: 0.0.0.0
+      leader-elect-lease-duration: "60s"
+      leader-elect-renew-deadline: "40s"
+      leader-elect-retry-period: "5s"
