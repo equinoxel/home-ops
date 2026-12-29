@@ -12,6 +12,7 @@ spec:
   values:
     controllers:
       *app :
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
@@ -74,6 +75,83 @@ spec:
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
+              capabilities:
+                drop:
+                  - ALL
+          db-backup:
+            image:
+              repository: ghcr.io/sikamikanikobg/patzer
+              tag: 7.43.0
+            env:
+              TZ: Europe/Bucharest
+              DB_PATH: /app/data/chess.db
+              BACKUP_DIR: /app/data/backups
+              BACKUP_INTERVAL_SEC: "900"
+              BACKUP_KEEP: "6"
+            command:
+              - node
+              - -e
+              - |
+                const fs = require("fs");
+                const path = require("path");
+                const Database = require("/app/node_modules/better-sqlite3");
+                const dbPath = process.env.DB_PATH;
+                const backupDir = process.env.BACKUP_DIR;
+                const intervalMs = Number(process.env.BACKUP_INTERVAL_SEC || 900) * 1000;
+                const keep = Number(process.env.BACKUP_KEEP || 6);
+                let stopping = false;
+                let timer = null;
+                const stop = () => { stopping = true; if (timer) clearTimeout(timer); process.exit(0); };
+                process.on("SIGTERM", stop);
+                process.on("SIGINT", stop);
+                async function runOnce() {
+                  if (!fs.existsSync(dbPath)) return;
+                  fs.mkdirSync(backupDir, { recursive: true });
+                  const tmpPath = path.join(backupDir, ".chess.db.tmp");
+                  const latestPath = path.join(backupDir, "chess-verified.db");
+                  fs.rmSync(tmpPath, { force: true });
+                  const src = new Database(dbPath, { timeout: 10000 });
+                  try {
+                    try { src.pragma("wal_checkpoint(PASSIVE)"); } catch (e) { console.warn("checkpoint:", e.message); }
+                    await src.backup(tmpPath);
+                  } finally {
+                    src.close();
+                  }
+                  const chk = new Database(tmpPath, { readonly: true });
+                  try {
+                    const ic = chk.pragma("integrity_check", { simple: true });
+                    const qc = chk.pragma("quick_check", { simple: true });
+                    const fk = chk.pragma("foreign_key_check");
+                    if (ic !== "ok" || qc !== "ok" || fk.length !== 0) {
+                      throw new Error(`Backup verification failed: ic=${ic} qc=${qc} fk=${fk.length}`);
+                    }
+                  } finally {
+                    chk.close();
+                  }
+                  fs.renameSync(tmpPath, latestPath);
+                  const stamp = new Date().toISOString().slice(0, 13).replace(/[-T:]/g, "");
+                  const snapPath = path.join(backupDir, `chess-${stamp}.db`);
+                  if (!fs.existsSync(snapPath)) fs.copyFileSync(latestPath, snapPath);
+                  const snaps = fs.readdirSync(backupDir).filter(f => /^chess-\d{10}\.db$/.test(f)).sort();
+                  while (snaps.length > keep) fs.unlinkSync(path.join(backupDir, snaps.shift()));
+                  console.log(new Date().toISOString(), "verified backup ok:", fs.statSync(latestPath).size, "bytes");
+                }
+                (async () => {
+                  await new Promise(r => { timer = setTimeout(r, 15000); });
+                  while (!stopping) {
+                    try { await runOnce(); } catch (err) { console.error("db-backup error:", err); }
+                    await new Promise(r => { timer = setTimeout(r, intervalMs); });
+                  }
+                })();
+            resources:
+              requests:
+                cpu: 5m
+                memory: 32Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
               capabilities:
                 drop:
                   - ALL
