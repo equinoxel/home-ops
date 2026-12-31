@@ -12,7 +12,7 @@ spec:
   values:
     installCRDs: true
     replicaCount: 1
-    leaderElect: true
+    leaderElect: false
     resources:
       requests:
         cpu: 10m
