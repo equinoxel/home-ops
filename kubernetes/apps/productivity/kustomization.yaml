@@ -9,5 +9,6 @@ components:
   - ../../components/repos/app-template
 resources:
   - ./affine
+  - ./endurain
   - ./homepage
   - ./mail-archiver
