@@ -83,8 +83,8 @@ spec:
                     path: /api/v1/health
                     port: *port
                   periodSeconds: 30
-                  timeoutSeconds: 5
-                  failureThreshold: 3
+                  timeoutSeconds: 15
+                  failureThreshold: 6
               readiness: *probes
             resources:
               requests:
